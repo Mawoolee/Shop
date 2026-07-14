@@ -1,0 +1,84 @@
+<!-- src/app/wishlist/wishlist-page/wishlist-page.component.html -->
+<div class="container">
+    <div class="page-header">
+        <h1>My Wishlist</h1>
+        <p class="subtitle">Save your favorite items for later</p>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading your wishlist...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error" class="error-state">
+        <mat-icon class="error-icon">error_outline</mat-icon>
+        <p>{{ error }}</p>
+        <button mat-raised-button color="primary" (click)="loadWishlist()">Try Again</button>
+    </div>
+
+    <!-- Wishlist Content -->
+    <div *ngIf="!loading && !error">
+        <!-- Empty Wishlist -->
+        <div *ngIf="wishlistItems.length === 0" class="empty-wishlist">
+            <mat-icon class="empty-icon">favorite_border</mat-icon>
+            <h3>Your wishlist is empty</h3>
+            <p>Start adding your favorite products to your wishlist!</p>
+            <button mat-raised-button color="primary" (click)="continueShopping()">Browse Products</button>
+        </div>
+
+        <!-- Wishlist Items -->
+        <div *ngIf="wishlistItems.length > 0">
+            <div class="wishlist-header">
+                <span class="wishlist-count">{{ wishlistItems.length }} items in your wishlist</span>
+                <button mat-button class="clear-btn" (click)="clearWishlist()">
+                    <mat-icon>delete_outline</mat-icon>
+                    Clear All
+                </button>
+            </div>
+
+            <div class="wishlist-grid">
+                <div *ngFor="let product of wishlistItems" class="wishlist-item">
+                    <div class="wishlist-card" (click)="viewProduct(product.id)">
+                        <div class="image-container">
+                            <img 
+                                [src]="getImageUrl(product.imageUrl)" 
+                                [alt]="product.name"
+                                (error)="onImageError($event)"
+                                class="product-image">
+                            <button 
+                                class="remove-btn"
+                                (click)="$event.stopPropagation(); removeFromWishlist(product.id)"
+                                aria-label="Remove from wishlist">
+                                <mat-icon>close</mat-icon>
+                            </button>
+                        </div>
+                        <div class="product-info">
+                            <div class="product-category">{{ product.category || 'Uncategorized' }}</div>
+                            <h4 class="product-name">{{ product.name }}</h4>
+                            <div class="product-rating" *ngIf="product.rating">
+                                <span class="stars">{{ getStarRating(product.rating) }}</span>
+                                <span class="rating-value">{{ product.rating }}</span>
+                            </div>
+                            <div class="product-price">{{ product.price | currency: 'PHP' }}</div>
+                            <div class="stock-info">
+                                <span class="stock-badge" [class.in-stock]="(product.inStock || 0) > 0" [class.out-of-stock]="(product.inStock || 0) === 0">
+                                    {{ (product.inStock || 0) > 0 ? 'In Stock' : 'Out of Stock' }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <button 
+                        mat-raised-button 
+                        class="add-to-cart-btn"
+                        [disabled]="(product.inStock || 0) === 0"
+                        (click)="addToCart(product)">
+                        <mat-icon>shopping_cart</mat-icon>
+                        {{ (product.inStock || 0) > 0 ? 'Add to Cart' : 'Out of Stock' }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

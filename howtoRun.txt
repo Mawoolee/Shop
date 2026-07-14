@@ -1,0 +1,54 @@
+1. I-START ANG MONGODB SERVER
+Buksan ang unang terminal at i-run:
+
+bash:
+mongod --dbpath /c/data/db
+Hintaying lumabas ang:
+
+text:
+Waiting for connections on port 27017
+Huwag isara ang terminal na ito habang tumatakbo ang project.
+
+2. I-START ANG BACKEND SERVER
+Buksan ang pangalawang terminal at i-run:
+
+bash:
+cd /c/lazhoppee/backend
+npm run dev
+Dapat mong makita:
+
+text:
+Server running on http://localhost:3000
+Connected to MongoDB
+Huwag isara ang terminal na ito.
+
+3. I-START ANG ANGULAR FRONTEND
+Buksan ang pangatlong terminal at i-run:
+
+bash:
+cd /c/lazhoppee
+ng serve
+Dapat mong makita:
+
+text:
+✔ Compiled successfully.
+** Angular Live Development Server is listening on localhost:4200 **
+Huwag isara ang terminal na ito.
+
+4. I-OPEN ANG APPLICATION
+Buksan ang browser at pumunta sa:
+
+text:
+http://localhost:4200
+
+5. To update monggoDb
+
+Bash: node seed.js (before npm run dev)
+
+
+ACCOUNTS:
+Demo Accounts
+Email	                     Password	        Role
+admin@lazshopee.com	         admin123        	Admin
+carmie@laz.com	             carmie123	        Store Owner
+Customer

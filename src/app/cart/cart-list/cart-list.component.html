@@ -1,0 +1,60 @@
+<!-- cart/cart-list/cart-list.component.html -->
+<div class="container-sm">
+    <h2 class="cart-title">Your Cart</h2>
+    
+    <!-- Show total items count -->
+    <div *ngIf="cartItems.length > 0" class="cart-header">
+        <span class="item-count">{{totalItems}} item{{totalItems > 1 ? 's' : ''}} in cart</span>
+    </div>
+    
+    <div *ngIf="cartItems.length === 0" class="empty-cart">
+        <p>Your cart is empty</p>
+        <a href="/products" mat-button class="continue-shopping">Continue Shopping</a>
+    </div>
+
+    <div *ngIf="cartItems.length > 0">
+        <div class="cart-items">
+            <div *ngFor="let item of cartItems" class="cart-item">
+                <div class="item-image">
+                    <img src="/assets/images/{{item.imageUrl}}" alt="{{item.name}}">
+                </div>
+                <div class="item-details">
+                    <h4>{{item.name}}</h4>
+                    <p class="item-price">{{item.price | currency: 'PHP'}}</p>
+                    <div class="quantity-controls">
+                        <button mat-icon-button (click)="updateQuantity(item.id, (item.quantity || 1) - 1)" aria-label="Decrease quantity">
+                            <mat-icon>remove</mat-icon>
+                        </button>
+                        <span class="quantity">{{item.quantity || 1}}</span>
+                        <button mat-icon-button (click)="updateQuantity(item.id, (item.quantity || 1) + 1)" aria-label="Increase quantity">
+                            <mat-icon>add</mat-icon>
+                        </button>
+                    </div>
+                </div>
+                <div class="item-subtotal">
+                    <p class="subtotal-label">Subtotal</p>
+                    <p class="subtotal-price">{{(item.price * (item.quantity || 1)) | currency: 'PHP'}}</p>
+                </div>
+                <div class="item-actions">
+                    <button mat-icon-button (click)="removeItem(item.id)" aria-label="Remove item">
+                        <mat-icon>delete_outline</mat-icon>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="cart-summary">
+            <div class="total-row">
+                <div>
+                    <span class="total-label">Total</span>
+                    <span class="item-total-count">({{totalItems}} items)</span>
+                </div>
+                <span class="total-amount">{{totalPrice | currency: 'PHP'}}</span>
+            </div>
+            <div class="cart-actions">
+                <button mat-button (click)="clearCart()" class="clear-btn">Clear Cart</button>
+                <button mat-raised-button color="primary" (click)="goToCheckout()" class="checkout-btn" [disabled]="cartItems.length === 0"> Proceed to Checkout </button>
+            </div>
+        </div>
+    </div>
+</div>

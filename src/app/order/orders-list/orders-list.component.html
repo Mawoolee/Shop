@@ -1,0 +1,92 @@
+<!-- src/app/order/orders-list/orders-list.component.html -->
+<div class="container">
+    <div class="page-header">
+        <h1>My Orders</h1>
+        <p class="subtitle">Track and manage your orders</p>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading orders...</p>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="error" class="error-state">
+        <mat-icon class="error-icon">error_outline</mat-icon>
+        <p>{{ error }}</p>
+        <button mat-raised-button color="primary" (click)="loadOrders()">Try Again</button>
+    </div>
+
+    <!-- Orders -->
+    <div *ngIf="!loading && !error">
+        <!-- Filters -->
+        <div class="filter-section">
+            <div class="filter-buttons">
+                <button 
+                    class="filter-btn"
+                    [class.active]="statusFilter === 'all'"
+                    (click)="onStatusFilterChange('all')">
+                    All Orders
+                </button>
+                <button 
+                    *ngFor="let status of statusOptions"
+                    class="filter-btn"
+                    [class.active]="statusFilter === status"
+                    (click)="onStatusFilterChange(status)">
+                    {{ getOrderStatusLabel(status) }}
+                </button>
+            </div>
+        </div>
+
+        <!-- No Orders -->
+        <div *ngIf="filteredOrders.length === 0" class="no-orders">
+            <mat-icon class="no-orders-icon">inbox</mat-icon>
+            <h3>No orders found</h3>
+        </div>
+
+        <!-- Orders List -->
+        <div class="orders-list">
+            <div 
+                *ngFor="let order of filteredOrders" 
+                class="order-card"
+                (click)="viewOrder(order.id)">
+                <!-- Header -->
+                <div class="order-card-header">
+                    <div class="order-info">
+                        <span class="order-number">#{{ order.orderNumber }}</span>
+                        <span class="order-date">{{ formatDate(order.date) }}</span>
+                    </div>
+                    <div class="order-status" [style.background]="getOrderStatusColor(order.status)">
+                        {{ getOrderStatusLabel(order.status) }}
+                    </div>
+                </div>
+
+                <!-- Body -->
+                <div class="order-card-body">
+                    <div class="order-items-preview">
+                        <div *ngFor="let item of order.items.slice(0, 3)" class="preview-item">
+                            <img [src]="getImageUrl(item.imageUrl)" [alt]="item.name" (error)="item.imageUrl = 'placeholder.jpg'">
+                        </div>
+                        <div *ngIf="order.items.length > 3" class="preview-more">
+                            +{{ order.items.length - 3 }} more
+                        </div>
+                    </div>
+                    <div class="order-total">
+                        <span class="total-label">Total:</span>
+                        <span class="total-amount">{{ order.grandTotal | currency: 'PHP' }}</span>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="order-card-footer">
+                    <span class="order-items-count">{{ order.items.length }} items</span>
+                    <button mat-button class="view-btn">
+                        View Details
+                        <mat-icon>chevron_right</mat-icon>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

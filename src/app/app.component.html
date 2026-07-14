@@ -1,13 +1,60 @@
-<mat-toolbar color="primary">
+<!-- src/app/app.component.html -->
+<mat-toolbar color="primary" class="minimal-toolbar">
     <mat-toolbar-row>
-        <a href="/products" mat-button>Products</a>
-        <a href="/cart" mat-button>Cart</a>
+        <span class="brand" routerLink="/" style="cursor: pointer;">LAZSHOPEE</span>
+        <span class="spacer"></span>
+        
+        <!-- Navigation Links - Hidden for Admin and Store Owner -->
+        <ng-container *ngIf="!authService.isAdmin() && !authService.isStoreOwner()">
+            <a routerLink="/" mat-button class="nav-link">Home</a>
+            <a routerLink="/products" mat-button class="nav-link">Products</a>
+            
+            <!-- Wishlist, Chat, Orders, Cart - Only visible when logged in -->
+            <ng-container *ngIf="authService.isLoggedIn()">
+                <a routerLink="/wishlist" mat-button class="nav-link wishlist-link">
+                    <mat-icon>favorite_border</mat-icon>
+                    Wishlist
+                </a>
+                <a routerLink="/chat" mat-button class="nav-link chat-link">
+                    <mat-icon>chat</mat-icon> 
+                    Chat 
+                </a>
+                <a routerLink="/orders" mat-button class="nav-link">Orders</a>
+                <a routerLink="/cart" mat-button class="nav-link">Cart</a>
+            </ng-container>
+        </ng-container>
+        
+        <!-- Admin Link - Only visible to admin -->
+        <a *ngIf="authService.isAdmin()" routerLink="/admin" mat-button class="nav-link admin-link">
+            <mat-icon>admin_panel_settings</mat-icon>
+            Admin Dashboard
+        </a>
+        
+        <!-- Store Owner Link - Only visible to store owner -->
+        <a *ngIf="authService.isStoreOwner()" routerLink="/store-dashboard" mat-button class="nav-link store-link">
+            <mat-icon>store</mat-icon>
+            Store Dashboard
+        </a>
+        
+        <!-- Auth Links -->
+        <ng-container *ngIf="!authService.isLoggedIn(); else loggedOut">
+            <a routerLink="/login" mat-button class="nav-link">
+                <mat-icon>login</mat-icon>
+                Login
+            </a>
+            <a routerLink="/register" mat-button class="nav-link">Sign Up</a>
+        </ng-container>
+        <ng-template #loggedOut>
+            <span class="user-greeting" *ngIf="authService.getCurrentUser()">
+                <mat-icon>account_circle</mat-icon>
+                {{ authService.getCurrentUser()?.firstName || 'User' }}
+            </span>
+            <button mat-button class="nav-link" (click)="logout()">
+                <mat-icon>logout</mat-icon>
+                Logout
+            </button>
+        </ng-template>
     </mat-toolbar-row>
 </mat-toolbar>
-
-<div class="container text-center">
-    <h1>LAZSHOPEE</h1>
-    <h2>SHOP NOW!</h2>
-</div>
 
 <router-outlet></router-outlet>

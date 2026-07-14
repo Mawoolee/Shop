@@ -1,0 +1,712 @@
+<!-- src/app/store/store-dashboard/store-dashboard.component.html -->
+<div class="store-container">
+    <!-- Header -->
+    <div class="store-header">
+        <div class="header-left">
+            <h1>Store Dashboard</h1>
+            <p class="subtitle">Manage your store and products</p>
+        </div>
+        <div class="header-right">
+            <span class="store-status" [class]="getStoreStatusClass()">
+                {{ getStoreStatus() }}
+            </span>
+            <button mat-button class="logout-btn" (click)="logout()">
+                <mat-icon>logout</mat-icon>
+                Logout
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <!-- No Store -->
+    <div *ngIf="!loading && !hasStore" class="no-store-section">
+        <div class="no-store-card">
+            <mat-icon class="store-icon">storefront</mat-icon>
+            <h2>No Store Found</h2>
+            <p>You don't have a store yet. Please contact the administrator to create a store for you.</p>
+            <p class="contact-info">
+                <mat-icon>email</mat-icon>
+                <span>Contact: admin@lazshopee.com</span>
+            </p>
+            <button mat-raised-button color="primary" (click)="logout()">
+                <mat-icon>logout</mat-icon>
+                Logout
+            </button>
+        </div>
+    </div>
+
+    <!-- Store Dashboard -->
+    <div *ngIf="!loading && hasStore">
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon products-icon">
+                    <mat-icon>inventory</mat-icon>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ stats.totalProducts }}</span>
+                    <span class="stat-label">Total Products</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orders-icon">
+                    <mat-icon>shopping_bag</mat-icon>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ stats.totalOrders }}</span>
+                    <span class="stat-label">Total Orders</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon revenue-icon">
+                    <mat-icon>attach_money</mat-icon>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ stats.totalRevenue | currency:'PHP' }}</span>
+                    <span class="stat-label">Total Revenue</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon stock-icon">
+                    <mat-icon>warning</mat-icon>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ stats.outOfStock }}</span>
+                    <span class="stat-label">Out of Stock</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Store Approval Status Banner -->
+        <div *ngIf="store && !store.isApproved" class="approval-banner pending">
+            <mat-icon>hourglass_empty</mat-icon>
+            <div class="banner-content">
+                <strong>Store Pending Approval</strong>
+                <p>Your store is waiting for admin approval. You can manage products and settings, but your store won't be visible to customers until approved.</p>
+            </div>
+        </div>
+        <div *ngIf="store && store.isApproved && !store.isActive" class="approval-banner inactive">
+            <mat-icon>block</mat-icon>
+            <div class="banner-content">
+                <strong>Store Deactivated</strong>
+                <p>Your store has been deactivated by an administrator. Please contact support for assistance.</p>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn" [class.active]="activeTab === 'products'" (click)="switchTab('products')">
+                <mat-icon>inventory</mat-icon>
+                Products
+                <span class="badge">{{ storeProducts.length }}</span>
+            </button>
+            <button class="tab-btn" [class.active]="activeTab === 'orders'" (click)="switchTab('orders')">
+                <mat-icon>shopping_bag</mat-icon>
+                Orders
+                <span class="badge">{{ stats.totalOrders }}</span>
+            </button>
+            <button class="tab-btn" [class.active]="activeTab === 'settings'" (click)="switchTab('settings')">
+                <mat-icon>settings</mat-icon>
+                Store Settings
+            </button>
+            <!-- Users Tab - Only visible to admins -->
+            <button class="tab-btn" *ngIf="canManageRoles()" [class.active]="activeTab === 'users'" (click)="switchTab('users')">
+                <mat-icon>people</mat-icon>
+                Users
+                <span class="badge">{{ users.length || 0 }}</span>
+            </button>
+        </div>
+
+        <!-- Products Tab -->
+        <div *ngIf="activeTab === 'products'" class="tab-content">
+            <!-- Products Header -->
+            <div class="products-header">
+                <div class="products-header-left">
+                    <h3>Your Products</h3>
+                    <span class="product-count">{{ storeProducts.length }} products</span>
+                </div>
+                <div class="products-header-right">
+                    <button mat-icon-button (click)="loadProducts()" title="Refresh Products">
+                        <mat-icon>refresh</mat-icon>
+                    </button>
+                    <div class="view-toggle">
+                        <button class="view-btn" [class.active]="viewMode === 'grid'" (click)="setViewMode('grid')" title="Grid View">
+                            <mat-icon>grid_view</mat-icon>
+                        </button>
+                        <button class="view-btn" [class.active]="viewMode === 'list'" (click)="setViewMode('list')" title="List View">
+                            <mat-icon>list</mat-icon>
+                        </button>
+                    </div>
+                    <button mat-raised-button color="primary" (click)="toggleProductForm()">
+                        <mat-icon>add</mat-icon>{{ showEditProductForm ? 'Cancel' : 'Add Product' }}
+                    </button>
+                </div>
+            </div>
+
+            <!-- Add/Edit Product Form -->
+            <div *ngIf="showEditProductForm" class="product-form-container">
+                <h4>{{ editingProduct ? 'Edit Product' : 'Add New Product' }}</h4>
+                <form [formGroup]="productForm" (ngSubmit)="editingProduct ? updateProduct() : addProduct()">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Product Name *</label>
+                            <input type="text" formControlName="name" placeholder="Product name">
+                            <small class="error" *ngIf="productForm.get('name')?.touched && productForm.get('name')?.invalid">
+                                Name is required (min 3 characters)
+                            </small>
+                        </div>
+                        <div class="form-group">
+                            <label>Price *</label>
+                            <input type="number" formControlName="price" placeholder="0.00">
+                            <small class="error" *ngIf="productForm.get('price')?.touched && productForm.get('price')?.invalid">
+                                Price is required and must be at least 0
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Category *</label>
+                            <input type="text" formControlName="category" placeholder="Category">
+                            <small class="error" *ngIf="productForm.get('category')?.touched && productForm.get('category')?.invalid">
+                                Category is required
+                            </small>
+                        </div>
+                        <div class="form-group">
+                            <label>Stock *</label>
+                            <input type="number" formControlName="inStock" placeholder="0">
+                            <small class="error" *ngIf="productForm.get('inStock')?.touched && productForm.get('inStock')?.invalid">
+                                Stock is required and must be at least 0
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Image URL *</label>
+                        <input type="text" formControlName="imageUrl" placeholder="Image URL">
+                        <small class="error" *ngIf="productForm.get('imageUrl')?.touched && productForm.get('imageUrl')?.invalid">
+                            Image URL is required
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Description *</label>
+                        <textarea formControlName="description" placeholder="Product description" rows="3"></textarea>
+                        <small class="error" *ngIf="productForm.get('description')?.touched && productForm.get('description')?.invalid">
+                            Description is required (min 10 characters)
+                        </small>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="submit-btn" [disabled]="loading">
+                            {{ loading ? 'Saving...' : (editingProduct ? 'Update Product' : 'Add Product') }}
+                        </button>
+                        <button type="button" class="cancel-btn" (click)="cancelProductForm()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Grid View -->
+            <div *ngIf="viewMode === 'grid'" class="products-grid">
+                <div *ngFor="let product of storeProducts" class="product-grid-item">
+                    <div class="product-card">
+                        <div class="product-image-wrapper">
+                            <img [src]="getImageUrl(product.imageUrl)" [alt]="product.name" (error)="onImageError($event)">
+                            <div class="product-actions-overlay">
+                                <button mat-icon-button (click)="editProduct(product)" title="Edit Product">
+                                    <mat-icon>edit</mat-icon>
+                                </button>
+                                <button mat-icon-button color="warn" (click)="deleteProduct((product._id || product.id)?.toString())" title="Delete Product">
+                                    <mat-icon>delete</mat-icon>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="product-card-info">
+                            <span class="product-category">{{ product.category || 'Uncategorized' }}</span>
+                            <h4 class="product-name">{{ product.name }}</h4>
+                            <div class="product-rating">
+                                <span class="stars">{{ getStarRating(product.rating || 0) }}</span>
+                                <span class="rating-value">{{ product.rating || 0 }}</span>
+                            </div>
+                            <div class="product-price">{{ product.price | currency: 'PHP' }}</div>
+                            <div class="product-stock">
+                                <span class="stock-badge" [class.in-stock]="(product.inStock || 0) > 0" [class.out-of-stock]="(product.inStock || 0) === 0">
+                                    {{ (product.inStock || 0) > 0 ? 'In Stock: ' + product.inStock : 'Out of Stock' }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div *ngIf="storeProducts.length === 0" class="empty-state">
+                    <mat-icon>inventory_2</mat-icon>
+                    <p>No products yet</p>
+                    <span class="sub-text">Start adding your products by clicking "Add Product" above</span>
+                </div>
+            </div>
+
+            <!-- List View -->
+            <div *ngIf="viewMode === 'list'" class="products-list">
+                <div *ngFor="let product of storeProducts" class="product-list-item">
+                    <img [src]="getImageUrl(product.imageUrl)" [alt]="product.name" (error)="onImageError($event)">
+                    <div class="product-info">
+                        <div class="product-name">{{ product.name }}</div>
+                        <div class="product-category">{{ product.category || 'Uncategorized' }}</div>
+                        <div class="product-rating">
+                            <span class="stars">{{ getStarRating(product.rating || 0) }}</span>
+                            <span class="rating-value">{{ product.rating || 0 }}</span>
+                        </div>
+                        <div class="product-price">{{ product.price | currency: 'PHP' }}</div>
+                        <div class="product-stock">
+                            <span class="stock-badge" [class.in-stock]="(product.inStock || 0) > 0" [class.out-of-stock]="(product.inStock || 0) === 0">
+                                {{ (product.inStock || 0) > 0 ? 'In Stock: ' + product.inStock : 'Out of Stock' }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="product-actions">
+                        <button mat-icon-button (click)="editProduct(product)" title="Edit Product">
+                            <mat-icon>edit</mat-icon>
+                        </button>
+                        <button mat-icon-button color="warn" (click)="deleteProduct(product.id != null ? ('' + product.id) : product._id != null ? product._id : undefined)" title="Delete Product">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                    </div>
+                </div>
+                <div *ngIf="storeProducts.length === 0" class="empty-state">
+                    <mat-icon>inventory_2</mat-icon>
+                    <p>No products yet</p>
+                    <span class="sub-text">Start adding your products by clicking "Add Product" above</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add this to your tabs -->
+
+        <button class="tab-btn" [class.active]="activeTab === 'chats'" (click)="switchTab('chats')">
+            <mat-icon>chat</mat-icon>
+            Chats
+            <span class="badge">{{ unreadChatCount || 0 }}</span>
+        </button>
+
+        <!-- Chat Tab Content -->
+        <div *ngIf="activeTab === 'chats'" class="tab-content">
+            <app-store-chat></app-store-chat>
+        </div>
+
+        <!-- Orders Tab -->
+        <div *ngIf="activeTab === 'orders'" class="tab-content">
+            <div class="orders-header">
+                <div class="orders-header-left">
+                    <h3>Store Orders</h3>
+                    <span class="order-count">{{ stats.totalOrders }} orders</span>
+                </div>
+                <div class="orders-header-right">
+                    <span class="live-badge" *ngIf="!loading">● Live</span>
+                    <span class="updating-badge" *ngIf="loading">🔄 Updating...</span>
+                </div>
+            </div>
+            
+            <div *ngIf="orders && orders.length > 0" class="orders-list">
+                <div *ngFor="let order of orders" class="order-item" [class.updated]="order.updatedAt">
+                    <div class="order-header">
+                        <div class="order-info-left">
+                            <span class="order-number">#{{ order.orderNumber }}</span>
+                            <span class="order-date">{{ order.createdAt | date:'MMM d, yyyy' }}</span>
+                            <span *ngIf="order.updatedAt" class="update-indicator" title="Recently updated">🔄</span>
+                        </div>
+                        <div class="order-info-right">
+                            <span class="order-total">{{ order.grandTotal | currency:'PHP' }}</span>
+                            <span class="order-status" [style.background]="getOrderStatusColor(order.status)">
+                                {{ getOrderStatusLabel(order.status) }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="order-body">
+                        <div class="order-items-preview">
+                            <div *ngFor="let item of order.items.slice(0, 4)" class="order-item-preview">
+                                <img [src]="getImageUrl(item.imageUrl)" [alt]="item.name">
+                                <span class="item-qty">{{ item.quantity }}</span>
+                            </div>
+                            <span *ngIf="order.items.length > 4" class="more-items">
+                                +{{ order.items.length - 4 }} more
+                            </span>
+                        </div>
+                        <div class="order-customer">
+                            <span class="customer-name">
+                                {{ order.shippingAddress.firstName }} {{ order.shippingAddress.lastName }}
+                            </span>
+                            <span class="customer-email">{{ order.shippingAddress.email }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="order-actions" *ngIf="canUpdateOrder(order.status)">
+                        <span *ngIf="updatingOrderId === order.id" class="spinner">⏳ Updating...</span>
+
+                        <ng-container *ngIf="order.status === 'pending'">
+                            <button 
+                                mat-button 
+                                class="action-btn confirm-btn" 
+                                [disabled]="updatingOrderId === order.id || loading"
+                                (click)="updateOrderStatus(order._id || order.id, 'confirmed')">
+                                <mat-icon>check_circle</mat-icon>
+                                Confirm Order
+                            </button>
+                        </ng-container>
+                        
+                        <ng-container *ngIf="order.status === 'confirmed'">
+                            <button 
+                                mat-button 
+                                class="action-btn process-btn" 
+                                [disabled]="updatingOrderId === order.id || loading"
+                                (click)="updateOrderStatus(order._id || order.id, 'processing')">
+                                <mat-icon>settings</mat-icon>
+                                Process Order
+                            </button>
+                        </ng-container>
+                        
+                        <ng-container *ngIf="order.status === 'processing'">
+                            <button 
+                                mat-button 
+                                class="action-btn ship-btn" 
+                                [disabled]="updatingOrderId === order.id || loading"
+                                (click)="updateOrderStatus(order._id || order.id, 'shipped')">
+                                <mat-icon>local_shipping</mat-icon>
+                                Ship Order
+                            </button>
+                        </ng-container>
+                        
+                        <ng-container *ngIf="order.status === 'shipped'">
+                            <button 
+                                mat-button 
+                                class="action-btn deliver-btn" 
+                                [disabled]="updatingOrderId === order.id || loading"
+                                (click)="updateOrderStatus(order._id || order.id, 'delivered')">
+                                <mat-icon>home</mat-icon>
+                                Mark as Delivered
+                            </button>
+                        </ng-container>
+                        
+                        <ng-container *ngIf="order.status === 'pending' || order.status === 'confirmed'">
+                            <button 
+                                mat-button 
+                                class="action-btn cancel-btn" 
+                                [disabled]="updatingOrderId === order.id || loading"
+                                (click)="updateOrderStatus(order._id || order.id, 'cancelled')">
+                                <mat-icon>cancel</mat-icon>
+                                Cancel Order
+                            </button>
+                        </ng-container>
+
+                        <button 
+                            mat-button 
+                            class="action-btn view-btn" 
+                            [disabled]="updatingOrderId === order.id || loading"
+                            (click)="viewOrder(order.id)">
+                            <mat-icon>visibility</mat-icon>
+                            View Details
+                        </button>
+                    </div>
+                    
+                    <div class="order-actions" *ngIf="isOrderCompleted(order.status)">
+                        <span class="completed-badge">
+                            <mat-icon>{{ order.status === 'delivered' ? 'check_circle' : 'cancel' }}</mat-icon>
+                            {{ order.status === 'delivered' ? 'Completed' : 'Cancelled' }}
+                        </span>
+                        <button 
+                            mat-button 
+                            class="action-btn view-btn" 
+                            (click)="viewOrder(order.id)">
+                            <mat-icon>visibility</mat-icon>
+                            View Details
+                        </button>
+                    </div>
+                    
+                    <div *ngIf="order.tracking && order.tracking.length > 0" class="tracking-timeline">
+                        <div class="tracking-steps">
+                            <div *ngFor="let track of order.tracking; let i = index" class="tracking-step">
+                                <div class="tracking-dot" [class.active]="i === order.tracking.length - 1"></div>
+                                <div class="tracking-info">
+                                    <div class="tracking-status">{{ track.status }}</div>
+                                    <div class="tracking-date">{{ track.date | date:'MMM d, yyyy h:mm a' }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div *ngIf="!orders || orders.length === 0" class="empty-state">
+                <mat-icon>shopping_bag</mat-icon>
+                <p>No orders yet</p>
+                <span class="sub-text">Orders will appear here once customers start buying from your store</span>
+            </div>
+        </div>
+
+        <!-- Settings Tab - Enhanced with both display and edit -->
+        <div *ngIf="activeTab === 'settings'" class="tab-content">
+            <div class="settings-container">
+                <h3>Store Settings</h3>
+                <p class="subtitle">Manage your store information and preferences</p>
+                
+                <!-- Store Details Display -->
+                <div class="store-details-display" *ngIf="store">
+                    <div class="details-title">📋 Store Information</div>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">Store Name</span>
+                        <span class="detail-value">{{ store.name }}</span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">Description</span>
+                        <span class="detail-value">{{ store.description }}</span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">Address</span>
+                        <span class="detail-value">{{ store.address }}</span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">City</span>
+                        <span class="detail-value">{{ store.city }}</span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">Province</span>
+                        <span class="detail-value">{{ store.province }}</span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">Location</span>
+                        <span class="detail-value">{{ store.latitude }}, {{ store.longitude }}</span>
+                    </div>
+                    
+                    <div class="detail-row" *ngIf="store.logo">
+                        <span class="detail-label">Logo</span>
+                        <span class="detail-value">
+                            <img [src]="store.logo" alt="Store Logo" class="store-logo-preview">
+                        </span>
+                    </div>
+                    
+                    <div class="detail-row" *ngIf="store.banner">
+                        <span class="detail-label">Banner</span>
+                        <span class="detail-value">
+                            <img [src]="store.banner" alt="Store Banner" class="store-banner-preview">
+                        </span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">Status</span>
+                        <span class="detail-value">
+                            <div class="status-badge-group">
+                                <span class="status-badge" [class.approved]="store.isApproved" [class.pending]="!store.isApproved">
+                                    {{ store.isApproved ? '✅ Approved' : '⏳ Pending Approval' }}
+                                </span>
+                                <span class="status-badge" [class.active]="store.isActive" [class.inactive]="!store.isActive">
+                                    {{ store.isActive ? '🟢 Active' : '🔴 Inactive' }}
+                                </span>
+                            </div>
+                        </span>
+                    </div>
+                </div>
+
+                <hr class="settings-divider">
+
+                <div class="settings-form-title">✏️ Edit Store Information</div>
+                
+                <form [formGroup]="storeForm" (ngSubmit)="updateStore()" class="settings-form">
+                    <!-- Store Name -->
+                    <div class="form-group">
+                        <label>Store Name <span class="required">*</span></label>
+                        <input type="text" formControlName="name" placeholder="Enter your store name">
+                        <small class="error" *ngIf="storeForm.get('name')?.touched && storeForm.get('name')?.invalid">
+                            Store name is required (minimum 3 characters)
+                        </small>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group">
+                        <label>Description <span class="required">*</span></label>
+                        <textarea formControlName="description" placeholder="Describe your store" rows="3"></textarea>
+                        <small class="error" *ngIf="storeForm.get('description')?.touched && storeForm.get('description')?.invalid">
+                            Description is required (minimum 10 characters)
+                        </small>
+                    </div>
+
+                    <!-- Address -->
+                    <div class="form-group">
+                        <label>Address <span class="required">*</span></label>
+                        <input type="text" formControlName="address" placeholder="Street address">
+                        <small class="error" *ngIf="storeForm.get('address')?.touched && storeForm.get('address')?.invalid">
+                            Address is required
+                        </small>
+                    </div>
+
+                    <!-- City and Province -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>City <span class="required">*</span></label>
+                            <input type="text" formControlName="city" placeholder="City">
+                            <small class="error" *ngIf="storeForm.get('city')?.touched && storeForm.get('city')?.invalid">
+                                City is required
+                            </small>
+                        </div>
+                        <div class="form-group">
+                            <label>Province <span class="required">*</span></label>
+                            <input type="text" formControlName="province" placeholder="Province">
+                            <small class="error" *ngIf="storeForm.get('province')?.touched && storeForm.get('province')?.invalid">
+                                Province is required
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- Map Section -->
+                    <div class="map-wrapper">
+                        <label>📍 Store Location on Map</label>
+                        <div class="map-wrapper-inner">
+                            <app-store-map 
+                                [latitude]="storeForm.get('latitude')?.value || 14.5995"
+                                [longitude]="storeForm.get('longitude')?.value || 120.9842"
+                                [readOnly]="false"
+                                (locationChange)="onLocationChange($event)">
+                            </app-store-map>
+                        </div>
+                        <small class="hint">Click on the map or drag the marker to set your store location</small>
+                    </div>
+
+                    <!-- Latitude and Longitude -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Latitude</label>
+                            <input type="number" formControlName="latitude" placeholder="14.5995" step="0.0001">
+                            <small class="hint">Default: 14.5995 (Manila, Philippines)</small>
+                            <small class="error" *ngIf="storeForm.get('latitude')?.touched && storeForm.get('latitude')?.invalid">
+                                Latitude must be between -90 and 90
+                            </small>
+                        </div>
+                        <div class="form-group">
+                            <label>Longitude</label>
+                            <input type="number" formControlName="longitude" placeholder="120.9842" step="0.0001">
+                            <small class="hint">Default: 120.9842 (Manila, Philippines)</small>
+                            <small class="error" *ngIf="storeForm.get('longitude')?.touched && storeForm.get('longitude')?.invalid">
+                                Longitude must be between -180 and 180
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- Logo and Banner -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Logo URL</label>
+                            <input type="text" formControlName="logo" placeholder="https://example.com/logo.png">
+                            <small class="hint">Enter a URL for your store logo</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Banner URL</label>
+                            <input type="text" formControlName="banner" placeholder="https://example.com/banner.png">
+                            <small class="hint">Enter a URL for your store banner</small>
+                        </div>
+                    </div>
+
+                    <!-- Image Previews -->
+                    <div class="image-preview-container" *ngIf="storeForm.get('logo')?.value || storeForm.get('banner')?.value">
+                        <div class="image-preview-item" *ngIf="storeForm.get('logo')?.value">
+                            <span class="preview-label">Logo Preview</span>
+                            <img [src]="storeForm.get('logo')?.value" alt="Logo Preview" class="logo-preview">
+                        </div>
+                        <div class="image-preview-item" *ngIf="storeForm.get('banner')?.value">
+                            <span class="preview-label">Banner Preview</span>
+                            <img [src]="storeForm.get('banner')?.value" alt="Banner Preview" class="banner-preview">
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <button type="submit" class="submit-btn" [disabled]="loading">
+                            {{ loading ? '⏳ Saving...' : '💾 Update Store' }}
+                        </button>
+                        <button type="button" class="reset-btn" (click)="loadStoreData()">
+                            🔄 Reset
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Users Tab - Only visible to admins -->
+        <div *ngIf="activeTab === 'users' && canManageRoles()" class="tab-content">
+            <div class="users-header">
+                <h3>User Management</h3>
+                <span class="user-count">{{ users.length || 0 }} users</span>
+            </div>
+
+            <div class="table-container">
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let user of users">
+                            <td>
+                                <div class="user-cell">
+                                    <div class="user-avatar">
+                                        {{ getInitials(user.firstName, user.lastName) }}
+                                    </div>
+                                    <div>
+                                        <div class="user-name">{{ user.firstName }} {{ user.lastName }}</div>
+                                        <div class="user-id">ID: {{ user.id }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ user.email }}</td>
+                            <td>
+                                <span class="role-badge" [class.admin]="user.role === 'admin'" 
+                                      [class.store-owner]="user.role === 'store_owner'"
+                                      [class.customer]="user.role === 'customer'">
+                                    {{ getRoleLabel(user.role) }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge" [class.active]="user.isActive" [class.inactive]="!user.isActive">
+                                    {{ user.isActive ? 'Active' : 'Inactive' }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-group">
+                                    <select class="role-select" (change)="updateUserRole(user.id, $any($event.target).value)">
+                                        <option value="customer" [selected]="user.role === 'customer'">Customer</option>
+                                        <option value="store_owner" [selected]="user.role === 'store_owner'">Store Owner</option>
+                                        <option value="admin" [selected]="user.role === 'admin'">Admin</option>
+                                    </select>
+                                    
+                                    <button 
+                                        class="action-btn" 
+                                        [class.activate]="!user.isActive"
+                                        [class.deactivate]="user.isActive"
+                                        (click)="toggleUserStatus(user.id)">
+                                        {{ user.isActive ? 'Deactivate' : 'Activate' }}
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr *ngIf="users.length === 0">
+                            <td colspan="5" class="empty-row">No users found</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

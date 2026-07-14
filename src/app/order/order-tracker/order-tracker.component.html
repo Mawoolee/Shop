@@ -1,0 +1,148 @@
+<!-- src/app/order/order-tracker/order-tracker.component.html -->
+<div class="container">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading order details...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error" class="error-state">
+        <mat-icon class="error-icon">error_outline</mat-icon>
+        <p>{{ error }}</p>
+        <button mat-raised-button color="primary" (click)="loadOrder()">Try Again</button>
+        <button mat-button (click)="goBack()">Go Back</button>
+    </div>
+
+    <!-- Order Details -->
+    <div *ngIf="!loading && !error && order" class="order-details">
+        <!-- Header -->
+        <div class="order-header">
+            <div class="order-header-left">
+                <button mat-icon-button (click)="goBack()" class="back-btn">
+                    <mat-icon>arrow_back</mat-icon>
+                </button>
+                <div>
+                    <h1>Order #{{ order.orderNumber }}</h1>
+                    <p class="order-date">Placed on {{ formatDate(order.date) }}</p>
+                </div>
+            </div>
+            <div class="order-status-badge" [style.background]="getOrderStatusColor(order.status)">
+                <mat-icon>{{ getOrderStatusIcon(order.status) }}</mat-icon>
+                {{ getOrderStatusLabel(order.status) }}
+            </div>
+        </div>
+
+        <!-- Tracking Timeline -->
+        <div class="tracking-timeline">
+            <h3>Order Tracking</h3>
+            <div class="timeline">
+                <div class="timeline-progress">
+                    <div class="progress-bar" [style.width.%]="getStatusProgress(order.status)"></div>
+                </div>
+                <div class="timeline-steps">
+                    <div 
+                        *ngFor="let step of statusSteps; let i = index"
+                        class="timeline-step"
+                        [class.complete]="isStepComplete(step, order.status)"
+                        [class.active]="isStepActive(step, order.status)">
+                        <div class="step-circle">
+                            <mat-icon *ngIf="isStepComplete(step, order.status)">check</mat-icon>
+                            <span *ngIf="!isStepComplete(step, order.status)">{{ i + 1 }}</span>
+                        </div>
+                        <div class="step-label">{{ getOrderStatusLabel(step) }}</div>
+                        <div class="step-date" *ngIf="isStepComplete(step, order.status)">
+                            {{ formatDate(order.tracking?.[i]?.date || order.date) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tracking Details -->
+            <div class="tracking-details" *ngIf="order.tracking && order.tracking.length > 0">
+                <h4>Tracking History</h4>
+                <div class="tracking-list">
+                    <div *ngFor="let track of order.tracking | slice:0:5; let i = index" class="tracking-item">
+                        <div class="tracking-dot" [class.active]="i === order.tracking.length - 1"></div>
+                        <div class="tracking-content">
+                            <div class="tracking-status">{{ track.status }}</div>
+                            <div class="tracking-description">{{ track.description }}</div>
+                            <div class="tracking-location" *ngIf="track.location">
+                                <mat-icon>location_on</mat-icon>
+                                {{ track.location }}
+                            </div>
+                            <div class="tracking-date">{{ formatDate(track.date) }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="order-summary-section">
+            <h3>Order Summary</h3>
+            
+            <!-- Items -->
+            <div class="order-items">
+                <div *ngFor="let item of order.items" class="order-item">
+                    <img [src]="getImageUrl(item.imageUrl)" [alt]="item.name">
+                    <div class="order-item-info">
+                        <div class="order-item-name">{{ item.name }}</div>
+                        <div class="order-item-qty">Qty: {{ item.quantity }}</div>
+                    </div>
+                    <div class="order-item-price">{{ item.subtotal | currency: 'PHP' }}</div>
+                </div>
+            </div>
+
+            <!-- Totals -->
+            <div class="order-totals">
+                <div class="total-row">
+                    <span>Subtotal ({{ getTotalItems() }} items)</span>
+                    <span>{{ order.total | currency: 'PHP' }}</span>
+                </div>
+                <div class="total-row">
+                    <span>Shipping Fee</span>
+                    <span>{{ order.shippingFee | currency: 'PHP' }}</span>
+                </div>
+                <div class="total-row grand-total">
+                    <span>Grand Total</span>
+                    <span>{{ order.grandTotal | currency: 'PHP' }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shipping Address -->
+        <div class="shipping-address">
+            <h3>Shipping Address</h3>
+            <div class="address-card">
+                <p class="address-name">
+                    {{ order.shippingAddress.firstName }} {{ order.shippingAddress.lastName }}
+                </p>
+                <p class="address-detail">{{ order.shippingAddress.address }}</p>
+                <p class="address-detail">
+                    {{ order.shippingAddress.city }}, {{ order.shippingAddress.province }}
+                </p>
+                <p class="address-detail">Zip Code: {{ order.shippingAddress.zipCode }}</p>
+                <p class="address-detail">Phone: {{ order.shippingAddress.phone }}</p>
+                <p class="address-detail">Email: {{ order.shippingAddress.email }}</p>
+            </div>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="payment-info">
+            <h3>Payment Method</h3>
+            <div class="payment-card">
+                <mat-icon>payment</mat-icon>
+                <span>{{ order.paymentMethod | titlecase }}</span>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="order-actions" *ngIf="order.status === 'pending' || order.status === 'confirmed'">
+            <button mat-raised-button color="warn" (click)="cancelOrder()">
+                <mat-icon>cancel</mat-icon>
+                Cancel Order
+            </button>
+        </div>
+    </div>
+</div>

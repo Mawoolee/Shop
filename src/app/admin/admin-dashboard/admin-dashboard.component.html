@@ -1,0 +1,214 @@
+<!-- src/app/admin/admin-dashboard/admin-dashboard.component.html -->
+<div class="admin-container">
+    <!-- Header -->
+    <div class="admin-header">
+        <div class="header-left">
+            <h1>Admin Dashboard</h1>
+            <p class="subtitle">Manage users, stores, and system settings</p>
+        </div>
+        <div class="header-right">
+            <button mat-button class="refresh-btn" (click)="refresh()">
+                <mat-icon>refresh</mat-icon>
+                Refresh
+            </button>
+            <button mat-button class="logout-btn" (click)="logout()">
+                <mat-icon>logout</mat-icon>
+                Logout
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div *ngIf="!loading">
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon users-icon">
+                    <mat-icon>people</mat-icon>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ stats.totalUsers }}</span>
+                    <span class="stat-label">Total Users</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon active-users-icon">
+                    <mat-icon>verified_user</mat-icon>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ stats.activeUsers }}</span>
+                    <span class="stat-label">Active Users</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon stores-icon">
+                    <mat-icon>store</mat-icon>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ stats.totalStores }}</span>
+                    <span class="stat-label">Total Stores</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon pending-icon">
+                    <mat-icon>pending</mat-icon>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ stats.pendingStores }}</span>
+                    <span class="stat-label">Pending Stores</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn" [class.active]="activeTab === 'users'" (click)="switchTab('users')">
+                <mat-icon>people</mat-icon>
+                Users
+                <span class="badge">{{ users.length }}</span>
+            </button>
+            <button class="tab-btn" [class.active]="activeTab === 'stores'" (click)="switchTab('stores')">
+                <mat-icon>store</mat-icon>
+                Stores
+                <span class="badge">{{ stores.length }}</span>
+            </button>
+        </div>
+
+        <!-- Users Tab -->
+        <div *ngIf="activeTab === 'users'" class="tab-content">
+            <div class="table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let user of users">
+                            <td>
+                                <div class="user-cell">
+                                    <div class="user-avatar">
+                                        {{ getInitials(user.firstName, user.lastName) }}
+                                    </div>
+                                    <div>
+                                        <div class="user-name">{{ user.firstName }} {{ user.lastName }}</div>
+                                        <div class="user-id">ID: {{ user._id || user.id }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ user.email }}</td>
+                            <td>
+                                <span class="role-badge" [class.admin]="user.role === 'admin'" 
+                                      [class.store-owner]="user.role === 'store_owner'"
+                                      [class.customer]="user.role === 'customer'">
+                                    {{ getRoleLabel(user.role) }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge" [class.active]="user.isActive" [class.inactive]="!user.isActive">
+                                    {{ getStatusLabel(user.isActive) }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-group">
+                                    <button 
+                                        class="action-btn" 
+                                        [class.activate]="!user.isActive"
+                                        [class.deactivate]="user.isActive"
+                                        (click)="toggleUserStatus(user._id || user.id!)">
+                                        {{ user.isActive ? 'Deactivate' : 'Activate' }}
+                                    </button>
+                                    <!-- ✅ DELETE USER BUTTON -->
+                                    <button 
+                                        class="action-btn delete-user"
+                                        (click)="deleteUser(user._id || user.id!, user.email)"
+                                        title="Delete user permanently">
+                                        <mat-icon>delete</mat-icon>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr *ngIf="users.length === 0">
+                            <td colspan="5" class="empty-row">No users found</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Stores Tab -->
+        <div *ngIf="activeTab === 'stores'" class="tab-content">
+            <div class="table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Store</th>
+                            <th>Owner</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let store of stores">
+                            <td>
+                                <div class="store-cell">
+                                    <div class="store-name">{{ store.name }}</div>
+                                    <div class="store-id">ID: {{ store._id || store.id }}</div>
+                                </div>
+                            </td>
+                            <td>{{ getStoreOwnerName(store) }}</td>
+                            <td>{{ getStoreOwnerEmail(store) }}</td>
+                            <td>
+                                <span class="status-badge" [class.active]="store.isActive" [class.inactive]="!store.isActive">
+                                    {{ store.isActive ? 'Active' : 'Pending' }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-group">
+                                    <!-- ✅ Approve button -->
+                                    <button 
+                                        *ngIf="!store.isActive"
+                                        class="action-btn approve"
+                                        [disabled]="loading"
+                                        (click)="approveStore(store._id || store.id)">
+                                        Approve
+                                    </button>
+                                    
+                                    <!-- ✅ Deactivate button -->
+                                    <button 
+                                        *ngIf="store.isActive"
+                                        class="action-btn deactivate"
+                                        [disabled]="loading"
+                                        (click)="deactivateStore(store._id || store.id)">
+                                        Deactivate
+                                    </button>
+                                    
+                                    <!-- ✅ Delete button -->
+                                    <button 
+                                        class="action-btn delete"
+                                        [disabled]="loading"
+                                        (click)="deleteStore(store._id || store.id)">
+                                        <mat-icon>delete</mat-icon>
+                                        Delete
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr *ngIf="stores.length === 0">
+                            <td colspan="5" class="empty-row">No stores found</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>

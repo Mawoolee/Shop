@@ -1,5 +1,5 @@
+// src/environments/environment.development.ts
 export const environment = {
-
-    apiUrl: 'http://localhost:3002'
-
+  production: false,
+  apiUrl: 'http://localhost:3000/api'  // ✅ Make sure this is correct
 };

@@ -1,0 +1,73 @@
+<!-- src/app/auth/login/login.component.html -->
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>Login</h1>
+            <p>Sign in to continue shopping</p>
+        </div>
+
+        <!-- ✅ Display error if any -->
+        <div *ngIf="error$ | async as error" class="error-message">
+            <mat-icon>error_outline</mat-icon>
+            <span>{{ error }}</span>
+        </div>
+
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+            <!-- Email -->
+            <div class="form-group">
+                <label>Email Address</label>
+                <input 
+                    type="email" 
+                    formControlName="email" 
+                    placeholder="Enter your email"
+                    [class.error]="loginForm.get('email')?.touched && loginForm.get('email')?.invalid">
+                <small class="error" *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.invalid">
+                    {{ getErrorMessage('email') }}
+                </small>
+            </div>
+
+            <!-- Password -->
+            <div class="form-group">
+                <label>Password</label>
+                <div class="password-input">
+                    <input 
+                        [type]="hidePassword ? 'password' : 'text'"
+                        formControlName="password" 
+                        placeholder="Enter your password"
+                        [class.error]="loginForm.get('password')?.touched && loginForm.get('password')?.invalid">
+                    <button 
+                        type="button" 
+                        class="toggle-password"
+                        (click)="hidePassword = !hidePassword">
+                        <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+                    </button>
+                </div>
+                <small class="error" *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.invalid">
+                    {{ getErrorMessage('password') }}
+                </small>
+            </div>
+
+            <!-- Remember Me -->
+            <div class="form-options">
+                <label class="remember-me">
+                    <input type="checkbox" formControlName="rememberMe">
+                    <span>Remember me</span>
+                </label>
+                <a routerLink="/forgot-password" class="forgot-password">Forgot Password?</a>
+            </div>
+
+            <!-- Submit Button -->
+            <button 
+                type="submit" 
+                class="submit-btn"
+                [disabled]="loginForm.invalid">
+                Sign In
+            </button>
+
+            <!-- Register Link -->
+            <div class="auth-footer">
+                <p>Don't have an account? <a (click)="goToRegister()">Sign Up</a></p>
+            </div>
+        </form>
+    </div>
+</div>

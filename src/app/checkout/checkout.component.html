@@ -1,0 +1,195 @@
+<!-- src/app/checkout/checkout.component.html -->
+<div class="container">
+    <!-- Order Success -->
+    <div *ngIf="orderPlaced" class="order-success">
+        <div class="success-icon"></div>
+        <h2>Order Placed Successfully!</h2>
+        <p class="order-number">Order #{{ orderNumber }}</p>
+        <p>Thank you for your purchase! You will receive a confirmation email shortly.</p>
+        <div class="success-actions">
+            <button mat-raised-button color="primary" (click)="viewOrder()">View Order</button>
+            <button mat-button (click)="continueShopping()">Continue Shopping</button>
+        </div>
+    </div>
+
+    <!-- Checkout Content -->
+    <div *ngIf="!orderPlaced" class="checkout-content">
+        <h1>Checkout</h1>
+        
+        <div class="checkout-layout">
+            <!-- Left: Form -->
+            <div class="checkout-form">
+                <form [formGroup]="checkoutForm">
+                    <!-- Personal Information -->
+                    <section class="form-section">
+                        <h3>Personal Information</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>First Name *</label>
+                                <input type="text" formControlName="firstName" placeholder="Juan">
+                                <small class="error" *ngIf="getErrorMessage('firstName')">
+                                    {{ getErrorMessage('firstName') }}
+                                </small>
+                            </div>
+                            <div class="form-group">
+                                <label>Last Name *</label>
+                                <input type="text" formControlName="lastName" placeholder="Dela Cruz">
+                                <small class="error" *ngIf="getErrorMessage('lastName')">
+                                    {{ getErrorMessage('lastName') }}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Email Address *</label>
+                                <input type="email" formControlName="email" placeholder="juan@email.com">
+                                <small class="error" *ngIf="getErrorMessage('email')">
+                                    {{ getErrorMessage('email') }}
+                                </small>
+                            </div>
+                            <div class="form-group">
+                                <label>Phone Number *</label>
+                                <input type="tel" formControlName="phone" placeholder="09123456789">
+                                <small class="error" *ngIf="getErrorMessage('phone')">
+                                    {{ getErrorMessage('phone') }}
+                                </small>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Shipping Address -->
+                    <section class="form-section">
+                        <h3>Shipping Address</h3>
+                        <div class="form-group full-width">
+                            <label>Street Address *</label>
+                            <input type="text" formControlName="address" placeholder="123 Street, Barangay">
+                            <small class="error" *ngIf="getErrorMessage('address')">
+                                {{ getErrorMessage('address') }}
+                            </small>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>City *</label>
+                                <input type="text" formControlName="city" placeholder="Manila">
+                                <small class="error" *ngIf="getErrorMessage('city')">
+                                    {{ getErrorMessage('city') }}
+                                </small>
+                            </div>
+                            <div class="form-group">
+                                <label>Province *</label>
+                                <input type="text" formControlName="province" placeholder="Metro Manila">
+                                <small class="error" *ngIf="getErrorMessage('province')">
+                                    {{ getErrorMessage('province') }}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Zip Code *</label>
+                                <input type="text" formControlName="zipCode" placeholder="1000">
+                                <small class="error" *ngIf="getErrorMessage('zipCode')">
+                                    {{ getErrorMessage('zipCode') }}
+                                </small>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Shipping Method -->
+                    <section class="form-section">
+                        <h3>Shipping Method</h3>
+                        <div class="shipping-options">
+                            <div 
+                                *ngFor="let method of shippingMethods"
+                                class="shipping-option"
+                                [class.selected]="checkoutForm.get('shippingMethod')?.value === method.id"
+                                (click)="checkoutForm.patchValue({ shippingMethod: method.id })">
+                                <div class="shipping-radio">
+                                    <div class="radio-circle" [class.active]="checkoutForm.get('shippingMethod')?.value === method.id"></div>
+                                </div>
+                                <div class="shipping-info">
+                                    <div class="shipping-name">{{ method.name }}</div>
+                                    <div class="shipping-days">{{ method.days }}</div>
+                                </div>
+                                <div class="shipping-price">₱{{ method.price }}</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Payment Method -->
+                    <section class="form-section">
+                        <h3>Payment Method</h3>
+                        <div class="payment-options">
+                            <div 
+                                *ngFor="let method of paymentMethods"
+                                class="payment-option"
+                                [class.selected]="checkoutForm.get('paymentMethod')?.value === method.id"
+                                (click)="checkoutForm.patchValue({ paymentMethod: method.id })">
+                                <mat-icon>{{ method.icon }}</mat-icon>
+                                <span>{{ method.name }}</span>
+                                <div class="payment-check" *ngIf="checkoutForm.get('paymentMethod')?.value === method.id">
+                                    ✓
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Terms -->
+                    <section class="form-section terms-section">
+                        <label class="terms-label">
+                            <input type="checkbox" formControlName="agreeTerms">
+                            <span>I agree to the <a href="#">Terms & Conditions</a> and <a href="#">Privacy Policy</a></span>
+                        </label>
+                        <small class="error" *ngIf="checkoutForm.get('agreeTerms')?.touched && checkoutForm.get('agreeTerms')?.invalid">
+                            Please agree to the terms to continue
+                        </small>
+                    </section>
+                </form>
+            </div>
+
+            <!-- Right: Order Summary -->
+            <div class="order-summary">
+                <h3>Order Summary</h3>
+                
+                <div class="summary-items">
+                    <div *ngFor="let item of cartItems" class="summary-item">
+                        <img [src]="getImageUrl(item.imageUrl)" [alt]="item.name">
+                        <div class="summary-item-info">
+                            <div class="summary-item-name">{{ item.name }}</div>
+                            <div class="summary-item-qty">Qty: {{ item.quantity || 1 }}</div>
+                        </div>
+                        <div class="summary-item-price">{{ (item.price * (item.quantity || 1)) | currency: 'PHP' }}</div>
+                    </div>
+                </div>
+
+                <div class="summary-totals">
+                    <div class="summary-row">
+                        <span>Subtotal ({{ totalItems }} items)</span>
+                        <span>{{ totalPrice | currency: 'PHP' }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Shipping Fee</span>
+                        <span>{{ getShippingPrice() | currency: 'PHP' }}</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total</span>
+                        <span>{{ getTotalWithShipping() | currency: 'PHP' }}</span>
+                    </div>
+                </div>
+
+                <button 
+                    mat-raised-button 
+                    color="primary" 
+                    class="place-order-btn"
+                    [disabled]="!isFormValid() || loading"
+                    (click)="placeOrder()">
+                    <span *ngIf="!loading">Place Order</span>
+                    <span *ngIf="loading">Processing...</span>
+                </button>
+
+                <button mat-button class="back-to-cart" [routerLink]="['/cart']">
+                    ← Back to Cart
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,76 @@
+<!-- src/app/chat/chat-detail/chat-detail.component.html -->
+
+<div class="chat-detail-container">
+  <!-- Header -->
+  <div class="chat-header">
+    <button mat-icon-button (click)="goBack()" title="Back">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="chat-header-info">
+      <div class="chat-title">{{ getConversationTitle() }}</div>
+      <div class="chat-status">
+        <span class="status-indicator" [class.active]="conversation?.isActive"></span>
+        {{ conversation?.isActive ? 'Active' : 'Closed' }}
+      </div>
+    </div>
+    <button mat-icon-button (click)="refreshMessages()" title="Refresh">
+      <mat-icon>refresh</mat-icon>
+    </button>
+  </div>
+
+  <!-- Messages -->
+  <div class="messages-container" #messageContainer>
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading messages...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && messages.length === 0" class="empty-state">
+      <mat-icon>chat_bubble_outline</mat-icon>
+      <p>No messages yet</p>
+      <span class="sub-text">Start the conversation</span>
+    </div>
+
+    <!-- ✅ FIXED: Message List with proper alignment -->
+    <div *ngFor="let message of messages" 
+         class="message-wrapper"
+         [class.own]="isOwnMessage(message)">
+      <div class="message">
+        <div class="message-bubble">
+          <span class="message-text">{{ message.message || message.content || 'No content' }}</span>
+        </div>
+        <div class="message-time">{{ formatTime(message.timestamp || message.createdAt) }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message Input -->
+  <div class="message-input-container" *ngIf="conversation?.isActive !== false">
+    <textarea 
+      #messageInput
+      [(ngModel)]="newMessage"
+      (keydown)="handleKeyPress($event)"
+      placeholder="Type a message..."
+      rows="1"
+      class="message-input"
+      [disabled]="sending"
+    ></textarea>
+    <button 
+      mat-raised-button 
+      color="primary" 
+      (click)="sendMessage()"
+      [disabled]="!newMessage.trim() || sending"
+      class="send-btn">
+      <mat-icon>send</mat-icon>
+      Send
+    </button>
+  </div>
+
+  <!-- Chat Closed -->
+  <div class="chat-closed" *ngIf="conversation?.isActive === false">
+    <mat-icon>lock</mat-icon>
+    <span>This chat has been closed</span>
+  </div>
+</div>

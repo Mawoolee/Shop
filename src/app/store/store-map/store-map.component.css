@@ -1,0 +1,61 @@
+/* src/app/store/store-map/store-map.component.css */
+
+.map-container {
+  width: 100%;
+  position: relative;
+}
+
+.leaflet-map {
+  width: 100%;
+  min-height: 300px;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+  background: #f5f5f5;
+}
+
+.coordinates-info {
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: #f8f9fa;
+  border-radius: 6px;
+  border: 1px solid #e9ecef;
+}
+
+.coord-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.coord-row mat-icon {
+  color: #e74c3c;
+}
+
+.coord-row span {
+  font-size: 14px;
+  color: #333;
+}
+
+.coord-hint {
+  margin-top: 6px;
+  color: #6c757d;
+}
+
+.coord-hint small {
+  font-size: 12px;
+}
+
+.static-map {
+  margin-top: 12px;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.map-image {
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  object-fit: cover;
+}

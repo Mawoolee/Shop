@@ -1,0 +1,151 @@
+<!-- src/app/home/home.component.html -->
+<div class="container">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading amazing products...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error" class="error-state">
+        <mat-icon class="error-icon">error_outline</mat-icon>
+        <p>{{ error }}</p>
+        <button mat-raised-button color="primary" (click)="loadProducts()">Try Again</button>
+    </div>
+
+    <!-- Content -->
+    <div *ngIf="!loading && !error">
+        <!-- Hero Banner -->
+        <div class="hero-banner">
+            <div class="hero-content">
+                <h1 class="hero-title">Welcome to LAZSHOPPEE</h1>
+                <p class="hero-subtitle">Discover amazing products at great prices</p>
+                <!-- ✅ Show Shop Now for all users except store owners -->
+                <button *ngIf="!isStoreOwner()" mat-raised-button class="shop-now-btn" (click)="viewAllProducts()">
+                    Shop Now
+                </button>
+                <!-- ✅ Show Store Owner message -->
+                <p *ngIf="isStoreOwner()" class="admin-message">Welcome Store Owner! Go to your dashboard to manage your store.</p>
+            </div>
+        </div>
+
+        <!-- ✅ Featured Products -->
+        <section class="featured-section">
+            <div class="section-header">
+                <h2>Featured Products</h2>
+                <a (click)="viewAllProducts()" class="view-all">View All →</a>
+            </div>
+            <div class="products-scroll">
+                <div *ngFor="let product of featuredProducts" class="product-item" (click)="viewProduct(product.id || product._id)">
+                    <div class="product-card">
+                        <div class="product-image-container">
+                            <img 
+                                [src]="getImageUrl(product.imageUrl)" 
+                                [alt]="product.name"
+                                (error)="onImageError($event)"
+                                class="product-image">
+                        </div>
+                        <div class="product-info">
+                            <span class="product-category">{{ product.category || 'Uncategorized' }}</span>
+                            <h4 class="product-name">{{ product.name }}</h4>
+                            <div class="product-rating">
+                                <span class="stars">{{ getStarRating(product.rating || 0) }}</span>
+                                <span class="rating-value">{{ product.rating }}</span>
+                            </div>
+                            <div class="product-price">{{ product.price | currency: 'PHP' }}</div>
+                            <button 
+                                mat-raised-button 
+                                class="add-to-cart-btn"
+                                [disabled]="(product.inStock ?? 0) === 0 || isStoreOwner() || isAdmin()"
+                                (click)="addToCart(product, $event)">
+                                {{ isStoreOwner() || isAdmin() ? 'View Only' : 'Add to Cart' }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ✅ Trending Products -->
+        <section class="trending-section">
+            <div class="section-header">
+                <h2>Trending Now</h2>
+                <a (click)="viewAllProducts()" class="view-all">View All →</a>
+            </div>
+            <div class="products-grid">
+                <div *ngFor="let product of trendingProducts" class="product-item" (click)="viewProduct(product.id || product._id)">
+                    <div class="product-card">
+                        <div class="product-image-container">
+                            <img 
+                                [src]="getImageUrl(product.imageUrl)" 
+                                [alt]="product.name"
+                                (error)="onImageError($event)"
+                                class="product-image">
+                            <div class="trending-badge">Trending</div>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-category">{{ product.category || 'Uncategorized' }}</span>
+                            <h4 class="product-name">{{ product.name }}</h4>
+                            <div class="product-rating">
+                                <span class="stars">{{ getStarRating(product.rating || 0) }}</span>
+                                <span class="rating-value">{{ product.rating }}</span>
+                            </div>
+                            <div class="product-price">{{ product.price | currency: 'PHP' }}</div>
+                            <button 
+                                mat-raised-button 
+                                class="add-to-cart-btn"
+                                [disabled]="(product.inStock ?? 0) === 0 || isStoreOwner() || isAdmin()"
+                                (click)="addToCart(product, $event)">
+                                {{ isStoreOwner() || isAdmin() ? 'View Only' : 'Add to Cart' }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ✅ Just For You Section -->
+        <section class="just-for-you-section">
+            <div class="section-header">
+                <h2>Just For You</h2>
+                <a (click)="viewAllProducts()" class="view-all">View All →</a>
+            </div>
+            <p class="section-subtitle">Handpicked products just for you</p>
+            <div class="products-grid">
+                <div *ngFor="let product of justForYouProducts" class="product-item" (click)="viewProduct(product.id || product._id)">
+                    <div class="product-card">
+                        <div class="product-image-container">
+                            <img 
+                                [src]="getImageUrl(product.imageUrl)" 
+                                [alt]="product.name"
+                                (error)="onImageError($event)"
+                                class="product-image">
+                            <div *ngIf="(product.inStock ?? 0) === 0" class="out-of-stock-badge">Out of Stock</div>
+                        </div>
+                        <div class="product-info">
+                            <span class="product-category">{{ product.category || 'Uncategorized' }}</span>
+                            <h4 class="product-name">{{ product.name }}</h4>
+                            <div class="product-rating">
+                                <span class="stars">{{ getStarRating(product.rating || 0) }}</span>
+                                <span class="rating-value">{{ product.rating }}</span>
+                            </div>
+                            <div class="product-price">{{ product.price | currency: 'PHP' }}</div>
+                            <div class="stock-info">
+                                <span class="stock-badge" [class.in-stock]="(product.inStock ?? 0) > 0" [class.out-of-stock]="(product.inStock ?? 0) === 0">
+                                    {{ (product.inStock ?? 0) > 0 ? 'In Stock' : 'Out of Stock' }}
+                                </span>
+                            </div>
+                            <button 
+                                mat-raised-button 
+                                class="add-to-cart-btn"
+                                [disabled]="(product.inStock ?? 0) === 0 || isStoreOwner() || isAdmin()"
+                                (click)="addToCart(product, $event)">
+                                {{ isStoreOwner() || isAdmin() ? 'View Only' : (product.inStock ?? 0) > 0 ? 'Add to Cart' : 'Out of Stock' }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>

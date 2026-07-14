@@ -1,0 +1,292 @@
+<!-- src/app/product/product-detail/product-detail.component.html -->
+
+<div class="container" *ngIf="!loading && !error && product">
+    <!-- Back Button -->
+    <div class="back-button">
+        <button mat-button (click)="goBack()">
+            <mat-icon>arrow_back</mat-icon>
+            Back to Products
+        </button>
+    </div>
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <a routerLink="/products">Products</a>
+        <span> / </span>
+        <span class="current">{{product.name}}</span>
+    </div>
+
+    <!-- Product Image & Info (Side by Side) -->
+    <div class="product-detail">
+        <!-- Product Image -->
+        <div class="product-image">
+            <img [src]="getImageUrl(product.imageUrl)" [alt]="product.name" (error)="onImageError($event)">
+        </div>
+
+        <!-- Product Info -->
+        <div class="product-info">
+            <div class="product-header">
+                <h1 class="product-title">{{product.name}}</h1>
+                <div class="product-header-actions">
+                    <button 
+                        *ngIf="isLoggedIn && !isStoreOwner()"
+                        mat-icon-button 
+                        class="chat-seller-btn"
+                        (click)="chatWithSeller($event)"
+                        aria-label="Chat with seller"
+                        matTooltip="Chat with seller">
+                        <mat-icon>chat</mat-icon>
+                    </button>
+                    <button 
+                        mat-icon-button 
+                        class="wishlist-btn"
+                        [class.liked]="isInWishlist"
+                        (click)="toggleWishlist()"
+                        aria-label="Add to wishlist"
+                        [disabled]="!isLoggedIn">
+                        <mat-icon>{{ isInWishlist ? 'favorite' : 'favorite_border' }}</mat-icon>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="rating">
+                <span class="stars">{{getFullStars(averageRating || 4.5)}}</span>
+                <span class="rating-text">({{totalReviews || 24}} reviews)</span>
+            </div>
+
+            <div class="price">{{product.price | currency: 'PHP'}}</div>
+
+            <div class="description">
+                <h3>Description</h3>
+                <p>{{product.description || 'No description available.'}}</p>
+            </div>
+
+            <div class="stock-status" *ngIf="product.inStock !== undefined">
+                <span class="stock-badge" [class.in-stock]="(product.inStock || 0) > 0" [class.out-of-stock]="(product.inStock || 0) === 0">
+                    {{ (product.inStock || 0) > 0 ? '✓ In Stock' : '✗ Out of Stock' }}
+                </span>
+                <span class="stock-count" *ngIf="(product.inStock || 0) > 0">
+                    {{ product.inStock }} items available
+                </span>
+            </div>
+
+            <div class="quantity-section" *ngIf="(product.inStock || 0) > 0">
+                <label>Quantity</label>
+                <div class="quantity-controls">
+                    <button mat-icon-button (click)="updateQuantity(-1)" [disabled]="quantity <= 1">
+                        <mat-icon>remove</mat-icon>
+                    </button>
+                    <span class="quantity">{{quantity}}</span>
+                    <button mat-icon-button (click)="updateQuantity(1)" [disabled]="quantity >= (product.inStock || 10)">
+                        <mat-icon>add</mat-icon>
+                    </button>
+                </div>
+            </div>
+
+            <button 
+                mat-raised-button 
+                class="add-to-cart-btn"
+                (click)="addToCart()"
+                [disabled]="(product.inStock || 0) === 0 || !isLoggedIn">
+                <ng-container *ngIf="!isLoggedIn">
+                    Please LOGIN to add items to your cart.
+                </ng-container>
+                <ng-container *ngIf="isLoggedIn && (product.inStock || 0) === 0">
+                    Out of Stock
+                </ng-container>
+                <ng-container *ngIf="isLoggedIn && (product.inStock || 0) > 0">
+                    Add to Cart
+                </ng-container>
+            </button>
+
+            <button 
+                *ngIf="isLoggedIn && !isStoreOwner()"
+                mat-stroked-button 
+                class="chat-seller-full-btn"
+                (click)="chatWithSeller($event)">
+                <mat-icon>chat</mat-icon>
+                Chat with Seller
+            </button>
+
+            <button 
+                *ngIf="!isLoggedIn"
+                mat-stroked-button 
+                class="chat-seller-full-btn login-prompt-btn"
+                (click)="chatWithSeller($event)">
+                <mat-icon>login</mat-icon>
+                Login to Chat
+            </button>
+
+            <div class="views">
+                <mat-icon>visibility</mat-icon>
+                <span>1,087 people viewed this in the last 24 hours</span>
+            </div>
+
+            <div class="share">
+                <span>Share</span>
+                <button mat-icon-button>
+                    <mat-icon>share</mat-icon>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ✅ Product Details & Review Form - Side by Side BELOW -->
+    <div class="bottom-section">
+        <!-- Product Details - Left Side -->
+        <div class="product-details">
+            <h3>Product Details</h3>
+            <div class="details-grid">
+                <div class="detail-item">
+                    <span class="detail-label">Category:</span>
+                    <span class="detail-value">{{product.category || 'Uncategorized'}}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">SKU:</span>
+                    <span class="detail-value">PROD-{{('0000' + (product.id || 0)).slice(-4)}}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Availability:</span>
+                    <span class="detail-value" [class.in-stock]="(product.inStock || 0) > 0" [class.out-of-stock]="(product.inStock || 0) === 0">
+                        {{(product.inStock || 0) > 0 ? (product.inStock + ' items in stock') : 'Out of Stock'}}
+                    </span>
+                </div>
+                <div class="detail-item" *ngIf="!isStoreOwner()">
+                    <span class="detail-label">Seller:</span>
+                    <span class="detail-value">
+                        <span class="seller-info">
+                            <span>Carmie's Store</span>
+                            <button 
+                                *ngIf="isLoggedIn && !isStoreOwner()"
+                                mat-icon-button 
+                                class="chat-seller-small-btn" 
+                                (click)="chatWithSeller($event)" 
+                                matTooltip="Chat with seller">
+                                <mat-icon>chat</mat-icon>
+                            </button>
+                        </span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Review Section - Right Side -->
+        <div class="reviews-section">
+            <h3>Write a Review</h3>
+            
+            <!-- Review Actions -->
+            <div class="review-actions" *ngIf="!userHasReviewed">
+                <button mat-stroked-button class="write-review-btn" (click)="toggleReviewForm()">
+                    <mat-icon>rate_review</mat-icon>
+                    Write a Review
+                </button>
+            </div>
+
+            <!-- Login Prompt -->
+            <div *ngIf="!isLoggedIn" class="login-prompt">
+                Please <a routerLink="/login">login</a> to write a review.
+            </div>
+
+            <!-- Review Form -->
+            <div *ngIf="showReviewForm" class="review-form-container">
+                <h4>{{ userHasReviewed ? 'Edit Your Review' : 'Write a Review' }}</h4>
+                
+                <div class="rating-selector">
+                    <label>Your Rating:</label>
+                    <div class="stars-input">
+                        <button 
+                            *ngFor="let star of [1,2,3,4,5]"
+                            class="star-btn"
+                            [class.active]="star <= reviewRating"
+                            (click)="reviewRating = star">
+                            <mat-icon>{{ star <= reviewRating ? 'star' : 'star_border' }}</mat-icon>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Title (Optional)</label>
+                    <input 
+                        type="text" 
+                        [(ngModel)]="reviewTitle" 
+                        placeholder="Summarize your review"
+                        class="form-control">
+                </div>
+                
+                <div class="form-group">
+                    <label>Review *</label>
+                    <textarea 
+                        [(ngModel)]="reviewComment" 
+                        placeholder="Share your experience with this product..."
+                        rows="3"
+                        class="form-control"></textarea>
+                    <small class="char-count">{{ reviewComment.length || 0 }}/1000</small>
+                </div>
+                
+                <div class="review-form-actions">
+                    <button 
+                        mat-raised-button 
+                        color="primary" 
+                        (click)="submitReview()"
+                        [disabled]="isSubmittingReview || !reviewComment.trim()">
+                        {{ isSubmittingReview ? 'Submitting...' : (userHasReviewed ? 'Update Review' : 'Submit Review') }}
+                    </button>
+                    <button 
+                        mat-stroked-button 
+                        (click)="toggleReviewForm()"
+                        [disabled]="isSubmittingReview">
+                        Cancel
+                    </button>
+                    <button 
+                        *ngIf="userHasReviewed"
+                        mat-stroked-button 
+                        color="warn" 
+                        (click)="deleteReview()"
+                        [disabled]="isSubmittingReview">
+                        Delete Review
+                    </button>
+                </div>
+            </div>
+
+            <!-- User's Existing Review -->
+            <div *ngIf="userHasReviewed && !showReviewForm" class="your-review">
+                <div class="your-review-header">
+                    <span class="your-review-label">Your Review</span>
+                    <button mat-icon-button (click)="toggleReviewForm()">
+                        <mat-icon>edit</mat-icon>
+                    </button>
+                </div>
+                <div class="your-review-rating">
+                    <span class="stars">{{ getFullStars(userReview?.rating || 0) }}</span>
+                </div>
+                <p class="your-review-comment">{{ userReview?.comment }}</p>
+            </div>
+
+            <!-- Reviews List -->
+            <div class="reviews-list" *ngIf="reviews && reviews.length > 0">
+                <h4>Customer Reviews</h4>
+                <div *ngFor="let review of reviews" class="review-item">
+                    <div class="review-header">
+                        <span class="review-user">{{ review.userName || review.user || 'Anonymous' }}</span>
+                        <span class="review-date">{{ review.date | date:'MMM d, yyyy' }}</span>
+                    </div>
+                    <div class="review-stars">{{getStars(review.rating)}}</div>
+                    <p class="review-comment">{{review.comment}}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading State -->
+<div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading product details...</p>
+</div>
+
+<!-- Error State -->
+<div *ngIf="error" class="error-state">
+    <mat-icon class="error-icon">error_outline</mat-icon>
+    <p>{{error}}</p>
+    <button mat-raised-button color="primary" (click)="loadProduct(product?.id || 1)">Try Again</button>
+</div>

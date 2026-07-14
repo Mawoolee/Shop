@@ -1,0 +1,200 @@
+<!-- src/app/auth/register/register.component.html -->
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>Create Account</h1>
+            <p>Join us and start shopping</p>
+        </div>
+
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+            <!-- Name Fields -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label>First Name *</label>
+                    <input 
+                        type="text" 
+                        formControlName="firstName" 
+                        placeholder="Enter your first name"
+                        [class.error]="hasError('firstName')">
+                    <small class="error" *ngIf="hasError('firstName')">
+                        {{ getErrorMessage('firstName') }}
+                    </small>
+                </div>
+                <div class="form-group">
+                    <label>Last Name *</label>
+                    <input 
+                        type="text" 
+                        formControlName="lastName" 
+                        placeholder="Enter your last name"
+                        [class.error]="hasError('lastName')">
+                    <small class="error" *ngIf="hasError('lastName')">
+                        {{ getErrorMessage('lastName') }}
+                    </small>
+                </div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+                <label>Email Address *</label>
+                <input 
+                    type="email" 
+                    formControlName="email" 
+                    placeholder="Enter your email"
+                    [class.error]="hasError('email')">
+                <small class="hint email-hint">{{ emailHint }}</small>
+                <small class="error" *ngIf="hasError('email')">
+                    {{ getEmailErrorMessage() }}
+                </small>
+            </div>
+
+            <!-- Role Selection -->
+            <div class="form-group">
+                <label>Account Type *</label>
+                <div class="role-selector">
+                    <button 
+                        type="button"
+                        class="role-btn customer"
+                        [class.active]="registerForm.get('role')?.value === 'customer'"
+                        (click)="registerForm.patchValue({ role: 'customer' })">
+                        <mat-icon>person</mat-icon>
+                        Customer
+                        <small class="role-hint">Any email</small>
+                    </button>
+                    <button 
+                        type="button"
+                        class="role-btn store-owner"
+                        [class.active]="registerForm.get('role')?.value === 'store_owner'"
+                        (click)="registerForm.patchValue({ role: 'store_owner' })">
+                        <mat-icon>store</mat-icon>
+                        Store Owner
+                        <small class="role-hint">@laz.com</small>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Store Owner Fields -->
+            <div *ngIf="registerForm.get('role')?.value === 'store_owner'" class="store-owner-fields">
+                <div class="form-group">
+                    <label>Store Name *</label>
+                    <input 
+                        type="text" 
+                        formControlName="storeName" 
+                        placeholder="Enter your store name">
+                    <small class="error" *ngIf="registerForm.get('storeName')?.touched && registerForm.get('storeName')?.invalid">
+                        Store name is required (min 3 characters)
+                    </small>
+                </div>
+                <div class="form-group">
+                    <label>Store Description *</label>
+                    <textarea 
+                        formControlName="storeDescription" 
+                        placeholder="Describe your store" 
+                        rows="2"></textarea>
+                    <small class="error" *ngIf="registerForm.get('storeDescription')?.touched && registerForm.get('storeDescription')?.invalid">
+                        Store description is required (min 10 characters)
+                    </small>
+                </div>
+            </div>
+
+            <!-- Password -->
+            <div class="form-group">
+                <label>Password *</label>
+                <div class="password-input">
+                    <input 
+                        [type]="hidePassword ? 'password' : 'text'"
+                        formControlName="password" 
+                        placeholder="Minimum 6 characters"
+                        [class.error]="hasError('password')">
+                    <button 
+                        type="button" 
+                        class="toggle-password"
+                        (click)="hidePassword = !hidePassword">
+                        <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+                    </button>
+                </div>
+                <small class="error" *ngIf="hasError('password')">
+                    {{ getErrorMessage('password') }}
+                </small>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="form-group">
+                <label>Confirm Password *</label>
+                <div class="password-input">
+                    <input 
+                        [type]="hideConfirmPassword ? 'password' : 'text'"
+                        formControlName="confirmPassword" 
+                        placeholder="Confirm your password"
+                        [class.error]="hasError('confirmPassword') || hasMismatchError()">
+                    <button 
+                        type="button" 
+                        class="toggle-password"
+                        (click)="hideConfirmPassword = !hideConfirmPassword">
+                        <mat-icon>{{ hideConfirmPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+                    </button>
+                </div>
+                <small class="error" *ngIf="hasMismatchError()">
+                    Passwords do not match
+                </small>
+                <small class="error" *ngIf="hasError('confirmPassword') && !hasMismatchError()">
+                    {{ getErrorMessage('confirmPassword') }}
+                </small>
+            </div>
+
+            <!-- Optional Fields -->
+            <div class="optional-fields">
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input 
+                        type="tel" 
+                        formControlName="phone" 
+                        placeholder="Enter your phone number">
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <input 
+                        type="text" 
+                        formControlName="address" 
+                        placeholder="Enter your address">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>City</label>
+                        <input 
+                            type="text" 
+                            formControlName="city" 
+                            placeholder="Enter your city">
+                    </div>
+                    <div class="form-group">
+                        <label>Province</label>
+                        <input 
+                            type="text" 
+                            formControlName="province" 
+                            placeholder="Enter your province">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Zip Code</label>
+                    <input 
+                        type="text" 
+                        formControlName="zipCode" 
+                        placeholder="Enter your zip code">
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button 
+                type="submit" 
+                class="submit-btn"
+                [disabled]="loading || registerForm.invalid">
+                <span *ngIf="!loading">Create Account</span>
+                <span *ngIf="loading">Creating Account...</span>
+            </button>
+
+            <!-- Login Link -->
+            <div class="auth-footer">
+                <p>Already have an account? <a (click)="goToLogin()">Sign In</a></p>
+            </div>
+        </form>
+    </div>
+</div>

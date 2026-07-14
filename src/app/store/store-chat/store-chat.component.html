@@ -1,0 +1,118 @@
+<!-- src/app/store/store-chat/store-chat.component.html -->
+<div class="chat-container">
+  <!-- Chat List -->
+  <div class="chat-list" [class.hidden]="selectedChat">
+    <div class="chat-list-header">
+      <h2>💬 Customer Chats</h2>
+      <button mat-icon-button (click)="loadChats()" title="Refresh">
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
+    
+    <div *ngIf="loading" class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading chats...</p>
+    </div>
+    
+    <div *ngIf="!loading && chats.length === 0" class="empty-state">
+      <mat-icon>chat</mat-icon>
+      <p>No chats yet</p>
+      <span class="sub-text">Customer conversations will appear here</span>
+    </div>
+    
+    <div class="chat-items">
+      <div *ngFor="let chat of chats" 
+           class="chat-item" 
+           [class.active]="selectedChatId === chat._id"
+           [class.closed]="!chat.isActive"
+           (click)="selectChat(chat)">
+        <div class="chat-avatar">
+          {{ getInitials(chat.customerName || '') }}
+        </div>
+        <div class="chat-info">
+          <div class="chat-name">{{ chat.customerName }}</div>
+          <div class="chat-last-message">{{ chat.lastMessage }}</div>
+        </div>
+        <div class="chat-meta">
+          <span class="chat-time">{{ chat.lastMessageTime ? formatTime(chat.lastMessageTime) : '' }}</span>
+          <span class="chat-status" [class]="getStatusClass(chat)">
+            {{ getStatusLabel(chat) }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Chat Messages -->
+  <div class="chat-messages" [class.hidden]="!selectedChat">
+    <!-- Chat Header -->
+    <div class="chat-header">
+      <button mat-icon-button (click)="selectedChat = null; selectedChatId = null" title="Back">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div class="chat-header-info">
+        <div class="customer-name">{{ selectedChat?.customerName }}</div>
+      </div>
+      <div class="chat-actions">
+        <button mat-icon-button (click)="closeChat()" title="Close Chat" *ngIf="selectedChat?.isActive">
+          <mat-icon>close</mat-icon>
+        </button>
+        <button mat-icon-button (click)="loadMessages(selectedChatId!)" title="Refresh">
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </div>
+    </div>
+    
+    <!-- Messages -->
+    <div class="messages-container" #messageContainer>
+      <div *ngIf="loading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading messages...</p>
+      </div>
+      
+      <div *ngIf="!loading && messages.length === 0" class="empty-state">
+        <mat-icon>chat_bubble_outline</mat-icon>
+        <p>No messages yet</p>
+        <span class="sub-text">Start the conversation with your customer</span>
+      </div>
+      
+      <div *ngFor="let message of messages" 
+           class="message" 
+           [class.own]="isOwnMessage(message)">
+        <div class="message-content">
+          <div class="message-bubble">
+            <span class="message-text">{{ message.content }}</span>
+          </div>
+          <div class="message-time">{{ formatTime(message.createdAt) }}</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Message Input -->
+    <div class="message-input-container" *ngIf="selectedChat?.isActive !== false">
+      <textarea 
+        #messageInput
+        [(ngModel)]="newMessage"
+        (keydown)="handleKeyPress($event)"
+        placeholder="Type a message..."
+        rows="1"
+        class="message-input"
+        [disabled]="sending"
+      ></textarea>
+      <button 
+        mat-raised-button 
+        color="primary" 
+        (click)="sendMessage()"
+        [disabled]="!newMessage.trim() || sending"
+        class="send-btn">
+        <mat-icon>send</mat-icon>
+        Send
+      </button>
+    </div>
+    
+    <div class="chat-closed" *ngIf="selectedChat?.isActive === false">
+      <mat-icon>lock</mat-icon>
+      <span>This chat has been closed</span>
+    </div>
+  </div>
+</div>

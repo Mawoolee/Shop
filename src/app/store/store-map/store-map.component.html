@@ -1,0 +1,26 @@
+<!-- src/app/store/store-map/store-map.component.html -->
+
+<div class="map-container">
+  <div #mapContainer class="leaflet-map" [style.height]="height"></div>
+  
+  <!-- ✅ Display coordinates -->
+  <div class="coordinates-info" *ngIf="latitude && longitude">
+    <div class="coord-row">
+      <mat-icon>location_on</mat-icon>
+      <span>Latitude: {{ latitude | number:'1.4-4' }}</span>
+      <span>Longitude: {{ longitude | number:'1.4-4' }}</span>
+    </div>
+    <div class="coord-hint" *ngIf="!readOnly">
+      <small>💡 Click on the map or drag the marker to set your store location</small>
+    </div>
+  </div>
+
+  <!-- ✅ Static map fallback (optional) -->
+  <div class="static-map" *ngIf="latitude && longitude">
+    <img 
+      [src]="getMapUrl()" 
+      alt="Store Location"
+      class="map-image"
+    />
+  </div>
+</div>

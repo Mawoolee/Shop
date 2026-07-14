@@ -1,0 +1,62 @@
+<!-- src/app/chat/chat-list/chat-list.component.html -->
+
+<div class="chat-list-container">
+  <!-- Header -->
+  <div class="chat-list-header">
+    <button mat-icon-button (click)="goBack()" title="Back">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <h2>Conversations</h2>
+    <button mat-icon-button (click)="refresh()" title="Refresh">
+      <mat-icon>refresh</mat-icon>
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading conversations...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="error-state">
+    <mat-icon class="error-icon">error_outline</mat-icon>
+    <p>{{ error }}</p>
+    <button mat-raised-button color="primary" (click)="refresh()">Try Again</button>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && !error && conversations.length === 0" class="empty-state">
+    <mat-icon>chat_bubble_outline</mat-icon>
+    <p>No conversations yet</p>
+    <span class="sub-text">Start chatting with customers or sellers</span>
+  </div>
+
+  <!-- Conversation List -->
+  <div class="conversation-list" *ngIf="!loading && !error && conversations.length > 0">
+    <div 
+      *ngFor="let conv of conversations" 
+      class="conversation-item"
+      [class.active]="conv.isActive"
+      [class.closed]="!conv.isActive"
+      (click)="openChat(conv._id || conv.id)">
+      <div class="conversation-avatar">
+        {{ getInitials(conv.userName || conv.storeName || 'U') }}
+      </div>
+      <div class="conversation-info">
+        <div class="conversation-name">
+          {{ conv.userName || conv.storeName || 'Unknown' }}
+        </div>
+        <div class="conversation-last-message">
+          {{ conv.lastMessage || 'No messages yet' }}
+        </div>
+      </div>
+      <div class="conversation-meta">
+        <span class="conversation-time">{{ formatTime(conv.lastMessageTime) }}</span>
+        <span class="conversation-status" [class]="getStatusClass(conv)">
+          {{ getStatusLabel(conv) }}
+        </span>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,381 @@
+/* src/app/order/orders-list/orders-list.component.css */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+/* Page Header */
+.page-header {
+    margin-bottom: 32px;
+}
+
+.page-header h1 {
+    font-size: 2rem;
+    font-weight: 500;
+    margin: 0 0 4px 0;
+    color: #1e1e1e;
+}
+
+.page-header .subtitle {
+    color: #999;
+    font-size: 1rem;
+    margin: 0;
+}
+
+/* Loading State */
+.loading-state {
+    text-align: center;
+    padding: 80px 0;
+}
+
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #1e1e1e;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 20px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Error State */
+.error-state {
+    text-align: center;
+    padding: 80px 0;
+}
+
+.error-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    color: #e74c3c;
+    margin-bottom: 16px;
+}
+
+.error-state p {
+    color: #666;
+    font-size: 1.1rem;
+    margin-bottom: 20px;
+}
+
+/* Filter Section */
+.filter-section {
+    background: #fff;
+    padding: 16px 20px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    overflow-x: auto;
+}
+
+.filter-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
+.filter-btn {
+    padding: 6px 16px;
+    border: 1px solid #e0e0e0;
+    border-radius: 20px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: #666;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    font-weight: 450;
+}
+
+.filter-btn:hover {
+    border-color: #1e1e1e;
+    color: #1e1e1e;
+}
+
+.filter-btn.active {
+    background: #1e1e1e;
+    color: #fff;
+    border-color: #1e1e1e;
+}
+
+/* No Orders */
+.no-orders {
+    text-align: center;
+    padding: 80px 20px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.no-orders-icon {
+    font-size: 56px;
+    width: 56px;
+    height: 56px;
+    color: #ccc;
+    margin-bottom: 16px;
+}
+
+.no-orders h3 {
+    font-size: 1.3rem;
+    font-weight: 500;
+    margin: 0 0 8px 0;
+    color: #1e1e1e;
+}
+
+.no-orders p {
+    color: #999;
+    margin-bottom: 20px;
+}
+
+/* Orders List */
+.orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.order-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+}
+
+.order-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    border-color: #f0f0f0;
+}
+
+/* Order Card Header */
+.order-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.order-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.order-number {
+    font-weight: 500;
+    font-size: 1rem;
+    color: #1e1e1e;
+}
+
+.order-date {
+    color: #999;
+    font-size: 0.85rem;
+}
+
+.order-status {
+    padding: 4px 14px;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+/* Order Card Body */
+.order-card-body {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-top: 1px solid #f5f5f5;
+    border-bottom: 1px solid #f5f5f5;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.order-items-preview {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.preview-item {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #f8f8f8;
+    border: 1px solid #f0f0f0;
+}
+
+.preview-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.preview-more {
+    font-size: 0.75rem;
+    color: #999;
+    font-weight: 450;
+    padding: 0 4px;
+}
+
+.order-total {
+    text-align: right;
+}
+
+.total-label {
+    font-size: 0.8rem;
+    color: #999;
+    display: block;
+}
+
+.total-amount {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: #1e1e1e;
+}
+
+/* Order Card Footer */
+.order-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.order-items-count {
+    font-size: 0.85rem;
+    color: #999;
+}
+
+.view-btn {
+    color: #1e1e1e !important;
+    font-weight: 450 !important;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 8px !important;
+}
+
+.view-btn mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    transition: transform 0.2s ease;
+}
+
+.order-card:hover .view-btn mat-icon {
+    transform: translateX(4px);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .container {
+        padding: 16px;
+    }
+
+    .page-header h1 {
+        font-size: 1.6rem;
+    }
+
+    .order-card {
+        padding: 16px;
+    }
+
+    .order-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .order-info {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .order-card-body {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .order-total {
+        text-align: left;
+    }
+
+    .order-card-footer {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .view-btn {
+        justify-content: center;
+        width: 100%;
+    }
+
+    .filter-buttons {
+        gap: 6px;
+    }
+
+    .filter-btn {
+        font-size: 0.75rem;
+        padding: 4px 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 12px;
+    }
+
+    .page-header h1 {
+        font-size: 1.4rem;
+    }
+
+    .order-card {
+        padding: 12px 14px;
+    }
+
+    .order-number {
+        font-size: 0.9rem;
+    }
+
+    .order-date {
+        font-size: 0.8rem;
+    }
+
+    .preview-item {
+        width: 32px;
+        height: 32px;
+    }
+
+    .total-amount {
+        font-size: 1rem;
+    }
+
+    .filter-section {
+        padding: 12px 14px;
+    }
+
+    .filter-btn {
+        font-size: 0.7rem;
+        padding: 3px 10px;
+    }
+}
